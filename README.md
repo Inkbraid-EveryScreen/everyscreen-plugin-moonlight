@@ -1,6 +1,6 @@
 # Moonlight support for Casement
 
-A protocol plugin for [Casement](https://github.com/Inkbraid/casement-plugin-protocol)
+A protocol plugin for [Casement](https://github.com/Inkbraid-Casement/casement-plugin-protocol)
 that streams the desktop or a game from a computer running
 [Sunshine](https://github.com/LizardByte/Sunshine), the open-source host for
 the GameStream protocol that [Moonlight](https://moonlight-stream.org/)
@@ -29,7 +29,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Installing
 
 Download the zip for the latest release from this repository's
-[Releases](https://github.com/Inkbraid/casement-plugin-moonlight/releases)
+[Releases](https://github.com/Inkbraid-Casement/casement-plugin-moonlight/releases)
 and unpack it so that you get
 
 ```
@@ -183,7 +183,7 @@ anyway.
 The deliverable is a Windows x64 program. Clone with the submodules:
 
 ```
-git clone --recursive https://github.com/Inkbraid/casement-plugin-moonlight
+git clone --recursive https://github.com/Inkbraid-Casement/casement-plugin-moonlight
 ```
 
 ### Windows (MSVC)
@@ -319,6 +319,6 @@ a modified FFmpeg, as the LGPL allows.
 Casement itself is a separate program that talks to this plugin only through
 the documented protocol in [docs/plugin-protocol.md](docs/plugin-protocol.md);
 the plugin's licence does not extend to it. That document is a copy from
-[Inkbraid/casement-plugin-protocol](https://github.com/Inkbraid/casement-plugin-protocol),
+[Inkbraid-Casement/casement-plugin-protocol](https://github.com/Inkbraid-Casement/casement-plugin-protocol),
 licensed CC BY 4.0. The icon is the project's own artwork
 (`tools/make-icon.py`).

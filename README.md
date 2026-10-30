@@ -304,6 +304,11 @@ texts are in the release zip's `licenses` folder:
 | [pugixml](https://pugixml.org/) | 1.16 | MIT | `third_party/pugixml` |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | `third_party/nlohmann` |
 
+FFmpeg's libavcodec contains code from libjpeg: this software is based in
+part on the work of the Independent JPEG Group. nlohmann/json contains code
+by Björn Hoehrmann, Florian Loitsch and Evan Nemerson, whose copyright lines
+are in `licenses/nlohmann-json.txt`.
+
 The pairing and launch code follows Moonlight's PC client,
 [moonlight-qt](https://github.com/moonlight-stream/moonlight-qt) (GPL-3.0).
 

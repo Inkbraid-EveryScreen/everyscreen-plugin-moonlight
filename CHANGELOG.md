@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- `licenses/nlohmann-json.txt` in the release zip adds the copyright lines
+  of the code by other authors in nlohmann/json, and the README the credit
+  to the Independent JPEG Group that FFmpeg's libjpeg code asks for.
+
 ## 0.1.0 (2026-10-23)
 
 - Casement plugin protocol v1 through the shared layer: framing, `hello`,

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(casement_moonlight VERSION 0.1.0 LANGUAGES CXX)
+project(casement_moonlight VERSION 0.1.1 LANGUAGES CXX)
 
 # MSVC links everything statically, the C runtime included, to match
 # vcpkg's static triplets: the plugin is one exe.

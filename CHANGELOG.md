@@ -2,9 +2,16 @@
 
 ## 0.1.1 (unreleased)
 
-- `licenses/nlohmann-json.txt` in the release zip adds the copyright lines
-  of the code by other authors in nlohmann/json, and the README the credit
-  to the Independent JPEG Group that FFmpeg's libjpeg code asks for.
+- The MSVC build's FFmpeg has only what the plugin uses, as the MinGW
+  build's has had: the H.264 and HEVC decoders and parsers with D3D11VA
+  decoding, and swscale. vcpkg builds it through an overlay of its FFmpeg
+  port in `vcpkg-ports`, which the third-party sources of each release
+  carry too.
+- `licenses/ffmpeg-notices.txt` in the release zip has the notices of the
+  FFmpeg files under other licences that this build contains, and
+  `licenses/nlohmann-json.txt` the copyright lines of the code by other
+  authors in nlohmann/json. The README has the credit to the Independent
+  JPEG Group that FFmpeg's libjpeg code asks for.
 
 ## 0.1.0 (2026-10-23)
 

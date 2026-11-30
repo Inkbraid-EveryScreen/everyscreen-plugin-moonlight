@@ -1,0 +1,3 @@
+# The vcpkg overlay ports are checked out as they are stored, as in vcpkg's
+# own repository: their patches and build.sh.in need LF line ends.
+vcpkg-ports/** -text

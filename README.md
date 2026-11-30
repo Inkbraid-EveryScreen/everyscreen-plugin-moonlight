@@ -298,16 +298,20 @@ texts are in the release zip's `licenses` folder:
 | [moonlight-common-c](https://github.com/moonlight-stream/moonlight-common-c) | `f900dd4` (as in moonlight-qt 6.2.0) | GPL-3.0 | submodule `third_party/moonlight-common-c` |
 | [ENet](https://github.com/cgutman/enet) (Moonlight's fork) | `aca8784` | MIT | submodule of moonlight-common-c |
 | [nanors](https://github.com/sleepybishop/nanors) | `b1e3c22` | MIT | submodule of moonlight-common-c |
-| [FFmpeg](https://ffmpeg.org/) (libavcodec, libswscale, libavutil) | 9.0.2 | LGPL-2.1-or-later | vcpkg (MSVC), `ci/mingw-deps.sh` (MinGW) |
+| [FFmpeg](https://ffmpeg.org/) (libavcodec with the H.264 and HEVC decoders, libswscale, libavutil) | 9.0.2 | LGPL-2.1-or-later | vcpkg with the overlay port in `vcpkg-ports` (MSVC), `ci/mingw-deps.sh` (MinGW) |
 | [Opus](https://opus-codec.org/) | 1.6.1 | BSD-3-Clause | vcpkg (MSVC), `ci/mingw-deps.sh` (MinGW) |
 | [OpenSSL](https://www.openssl.org/) | 3.6.5 (MSVC), 3.5.4 (MinGW) | Apache-2.0 | vcpkg (MSVC), `ci/mingw-deps.sh` (MinGW) |
 | [pugixml](https://pugixml.org/) | 1.16 | MIT | `third_party/pugixml` |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | `third_party/nlohmann` |
 
-FFmpeg's libavcodec contains code from libjpeg: this software is based in
-part on the work of the Independent JPEG Group. nlohmann/json contains code
-by Björn Hoehrmann, Florian Loitsch and Evan Nemerson, whose copyright lines
-are in `licenses/nlohmann-json.txt`.
+Both builds configure FFmpeg with only what the plugin uses: the H.264 and
+HEVC decoders and parsers with D3D11VA decoding, and swscale. A few of the
+FFmpeg files that come with that are under other licences than the LGPL;
+their notices are in `licenses/ffmpeg-notices.txt`. FFmpeg's libavcodec
+also contains code from libjpeg: this software is based in part on the work
+of the Independent JPEG Group. nlohmann/json contains code by Björn
+Hoehrmann, Florian Loitsch and Evan Nemerson, whose copyright lines are in
+`licenses/nlohmann-json.txt`.
 
 The pairing and launch code follows Moonlight's PC client,
 [moonlight-qt](https://github.com/moonlight-stream/moonlight-qt) (GPL-3.0).

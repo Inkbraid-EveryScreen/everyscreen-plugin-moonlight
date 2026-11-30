@@ -48,6 +48,10 @@ EOF
 for port in ffmpeg opus openssl; do
     cp "$libs/share/$port/copyright" "$dest/licenses/$port.txt"
 done
+# FFmpeg's licence file is its LGPL text and LICENSE.md; the notices of the
+# files under other licences that the plugin's FFmpeg build contains are in
+# ci/licenses/.
+cp "$root/ci/licenses/ffmpeg-notices.txt" "$dest/licenses/"
 
 echo "packaged $dest:"
 (cd "$dest" && find . -type f | sort)

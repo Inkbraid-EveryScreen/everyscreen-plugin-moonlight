@@ -78,14 +78,17 @@ jobs:
           mkdir -p "$name/vcpkg/ports" "$name/vcpkg/triplets"
           cp "$root"/downloads/ffmpeg-ffmpeg-*.tar.gz "$root"/downloads/xiph-opus-*.tar.gz \
             "$root"/downloads/openssl-openssl-*.tar.gz "$name/"
-          for port in ffmpeg opus openssl; do cp -r "$root/ports/$port" "$name/vcpkg/ports/"; done
+          # FFmpeg's port is the overlay in vcpkg-ports, the others vcpkg's own.
+          cp -r vcpkg-ports/ffmpeg "$name/vcpkg/ports/"
+          for port in opus openssl; do cp -r "$root/ports/$port" "$name/vcpkg/ports/"; done
           cp "$root/triplets/community/$VCPKG_TRIPLET.cmake" "$name/vcpkg/triplets/"
           {
             echo "The sources of the libraries linked into casement-moonlight.exe $GITHUB_REF_NAME,"
             echo "as vcpkg $VCPKG_COMMIT_ID (https://github.com/microsoft/vcpkg) downloaded"
-            echo "them, and the vcpkg ports (build scripts and patches) and triplet that built"
-            echo "them: \"vcpkg install --triplet $VCPKG_TRIPLET\" in the plugin's source folder,"
-            echo "with vcpkg.json from there."
+            echo "them, and the vcpkg ports (build scripts and patches; FFmpeg's is the"
+            echo "plugin's overlay port) and triplet that built them: \"vcpkg install --triplet"
+            echo "$VCPKG_TRIPLET\" in the plugin's source folder, with vcpkg.json and"
+            echo "vcpkg-ports from there."
           } > "$name/README.txt"
           tar -czf "$name.tar.gz" "$name"
       - uses: actions/upload-artifact@v4

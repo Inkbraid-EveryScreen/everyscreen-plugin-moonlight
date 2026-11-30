@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1 (2026-11-29)
 
 - The MSVC build's FFmpeg has only what the plugin uses, as the MinGW
   build's has had: the H.264 and HEVC decoders and parsers with D3D11VA

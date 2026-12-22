@@ -18,8 +18,8 @@
 #include <string_view>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "moonlight/xml.h"
 
 namespace moonlight {
@@ -139,7 +139,7 @@ std::vector<std::uint8_t> concat(std::initializer_list<std::span<const std::uint
 /// The text of `name` in a successful reply, decoded from hex (empty when
 /// missing or not hex).
 std::vector<std::uint8_t> hex_field(const Reply& r, std::string_view name) {
-    auto v = casement::parse_hex(r.get(name));
+    auto v = everyscreen::parse_hex(r.get(name));
     return v ? *v : std::vector<std::uint8_t>();
 }
 
@@ -152,7 +152,7 @@ public:
     Pairing(const PairRequest& request, const PairClient& client, int generation, const RandomBytes& random)
         : request_(request), client_(client), algorithm_(pairing::hash_for_generation(generation)),
           hash_length_(algorithm_ == Hash::sha256 ? 32 : 20), random_(random) {
-        casement::log::info("pairing with a generation {} host ({})", generation,
+        everyscreen::log::info("pairing with a generation {} host ({})", generation,
                             algorithm_ == Hash::sha256 ? "SHA-256" : "SHA-1");
     }
 
@@ -164,8 +164,8 @@ public:
         // 1. Our certificate for theirs; the host holds this request until
         // the PIN has been entered.
         Reply cert_reply = call(Channel::http,
-                                "devicename=roth&updateState=1&phrase=getservercert&salt=" + casement::hex(salt) +
-                                    "&clientcert=" + casement::hex(bytes(client_.certificate_pem)),
+                                "devicename=roth&updateState=1&phrase=getservercert&salt=" + everyscreen::hex(salt) +
+                                    "&clientcert=" + everyscreen::hex(bytes(client_.certificate_pem)),
                                 pin_entry_timeout);
         if (cert_reply.get("paired") != "1") return failed("The host didn't start pairing.", false);
         auto server_pem_bytes = hex_field(cert_reply, "plaincert");
@@ -183,7 +183,7 @@ public:
         random_(challenge);
         Reply challenge_reply =
             call(Channel::http,
-                 "devicename=roth&updateState=1&clientchallenge=" + casement::hex(pairing::encrypt(challenge, key)),
+                 "devicename=roth&updateState=1&clientchallenge=" + everyscreen::hex(pairing::encrypt(challenge, key)),
                  request_timeout);
         if (challenge_reply.get("paired") != "1") return failed("The host stopped pairing at the challenge.");
         auto response_cipher = hex_field(challenge_reply, "challengeresponse");
@@ -202,7 +202,7 @@ public:
         answer.resize(32);  // SHA-1 is padded to two blocks
         Reply secret_reply =
             call(Channel::http,
-                 "devicename=roth&updateState=1&serverchallengeresp=" + casement::hex(pairing::encrypt(answer, key)),
+                 "devicename=roth&updateState=1&serverchallengeresp=" + everyscreen::hex(pairing::encrypt(answer, key)),
                  request_timeout);
         if (secret_reply.get("paired") != "1") return failed("The host stopped pairing at the challenge response.");
         auto pairing_secret = hex_field(secret_reply, "pairingsecret");
@@ -221,12 +221,12 @@ public:
         // that Sunshine refuses the next attempt from this client once.
         auto client_pairing_secret = concat({client_secret, pairing::sign(client_.key, client_secret)});
         std::string secret_arguments =
-            "devicename=roth&updateState=1&clientpairingsecret=" + casement::hex(client_pairing_secret);
+            "devicename=roth&updateState=1&clientpairingsecret=" + everyscreen::hex(client_pairing_secret);
         if (expected != received) {
             try {
                 request_(Channel::http, "pair", secret_arguments, request_timeout, {});
             } catch (const std::exception& e) {
-                casement::log::debug("closing the host's pairing attempt: {}", e.what());
+                everyscreen::log::debug("closing the host's pairing attempt: {}", e.what());
             }
             return finish(Outcome::wrong_pin, "The PIN entered on the host was wrong.");
         }
@@ -256,7 +256,7 @@ private:
         try {
             request_(Channel::http, "unpair", "", request_timeout, {});
         } catch (const std::exception& e) {
-            casement::log::debug("unpair: {}", e.what());
+            everyscreen::log::debug("unpair: {}", e.what());
         }
     }
 
@@ -265,7 +265,7 @@ private:
     }
 
     PairResult finish(Outcome outcome, std::string message, bool tell_host = true) {
-        casement::log::warn("pairing: {}", message);
+        everyscreen::log::warn("pairing: {}", message);
         if (tell_host) unpair();
         PairResult r;
         r.outcome = outcome;
@@ -291,7 +291,7 @@ PairResult pair(const PairRequest& request, const PairClient& client, int server
         PairResult r;
         r.message = e.host_message().empty() ? std::format("The host refused pairing (status {}).", e.code())
                                              : std::format("The host refused pairing: {}", e.host_message());
-        casement::log::warn("pairing: {}", r.message);
+        everyscreen::log::warn("pairing: {}", r.message);
         return r;
     } catch (const ReplyError& e) {
         PairResult r;

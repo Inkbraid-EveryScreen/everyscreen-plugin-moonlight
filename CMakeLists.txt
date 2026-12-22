@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(casement_moonlight VERSION 0.1.1 LANGUAGES CXX)
+project(everyscreen_moonlight VERSION 0.2.0 LANGUAGES CXX)
 
 # MSVC links everything statically, the C runtime included, to match
 # vcpkg's static triplets: the plugin is one exe.
@@ -7,7 +7,7 @@ if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-include(cmake/casement.cmake)
+include(cmake/everyscreen.cmake)
 enable_testing()
 
 # Cross builds take their libraries from CMAKE_PREFIX_PATH (/opt/mingw64).
@@ -74,19 +74,19 @@ add_library(moonlight_core STATIC
     src/moonlight/screen.cpp
     src/moonlight/xml.cpp)
 target_include_directories(moonlight_core PUBLIC src)
-target_link_libraries(moonlight_core PUBLIC casement pugixml OpenSSL::SSL OpenSSL::Crypto
+target_link_libraries(moonlight_core PUBLIC everyscreen pugixml OpenSSL::SSL OpenSSL::Crypto
     ws2_32 crypt32 bcrypt gdi32 user32 advapi32 shell32 ole32)
 
-casement_plugin_executable(casement-moonlight
+everyscreen_plugin_executable(everyscreen-moonlight
     src/main.cpp
     src/moonlight/audio.cpp
     src/moonlight/session.cpp
     src/moonlight/video.cpp)
-target_link_libraries(casement-moonlight PRIVATE moonlight_core moonlight-common-c moonlight_media
+target_link_libraries(everyscreen-moonlight PRIVATE moonlight_core moonlight-common-c moonlight_media
     d3d11 dxgi ole32 winmm ws2_32 crypt32 bcrypt)
-target_compile_definitions(casement-moonlight PRIVATE PLUGIN_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(everyscreen-moonlight PRIVATE PLUGIN_VERSION="${PROJECT_VERSION}")
 
-casement_test(unit_tests unit
+everyscreen_test(unit_tests unit
     tests/unit/main.cpp
     tests/unit/frame_tests.cpp
     tests/unit/http_tests.cpp
@@ -98,9 +98,9 @@ casement_test(unit_tests unit
     tests/unit/xml_tests.cpp)
 target_link_libraries(unit_tests PRIVATE moonlight_core)
 
-casement_test(e2e_tests e2e tests/e2e/moonlight_tests.cpp)
-target_link_libraries(e2e_tests PRIVATE casement_sim moonlight_core)
-target_compile_definitions(e2e_tests PRIVATE PLUGIN_EXE=L"$<TARGET_FILE_NAME:casement-moonlight>")
-add_dependencies(e2e_tests casement-moonlight)
+everyscreen_test(e2e_tests e2e tests/e2e/moonlight_tests.cpp)
+target_link_libraries(e2e_tests PRIVATE everyscreen_sim moonlight_core)
+target_compile_definitions(e2e_tests PRIVATE PLUGIN_EXE=L"$<TARGET_FILE_NAME:everyscreen-moonlight>")
+add_dependencies(e2e_tests everyscreen-moonlight)
 # The end-to-end tests drive a real host: give them time.
 set_tests_properties(e2e_tests PROPERTIES TIMEOUT 900)

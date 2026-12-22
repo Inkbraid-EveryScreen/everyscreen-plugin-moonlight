@@ -27,9 +27,9 @@
 #include <utility>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/protocol.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/protocol.h"
+#include "everyscreen/text.h"
 
 namespace fs = std::filesystem;
 
@@ -37,17 +37,17 @@ namespace moonlight {
 
 namespace {
 
-using casement::json;
+using everyscreen::json;
 
 /// Serialises changes to the data folder between plugin processes: two
 /// tabs may connect, and pair, at the same time.
 class DataLock {
 public:
-    DataLock() : mutex_(CreateMutexW(nullptr, FALSE, L"Local\\CasementMoonlightData")) {
+    DataLock() : mutex_(CreateMutexW(nullptr, FALSE, L"Local\\EveryScreenMoonlightData")) {
         if (!mutex_) return;
         DWORD r = WaitForSingleObject(mutex_, 15000);
         owned_ = r == WAIT_OBJECT_0 || r == WAIT_ABANDONED;
-        if (!owned_) casement::log::warn("the data folder is busy; going ahead without the lock");
+        if (!owned_) everyscreen::log::warn("the data folder is busy; going ahead without the lock");
     }
     ~DataLock() {
         if (owned_) ReleaseMutex(mutex_);
@@ -77,11 +77,11 @@ void write_file(const fs::path& path, std::string_view data) {
         std::ofstream out(temp, std::ios::binary | std::ios::trunc);
         out.write(data.data(), static_cast<std::streamsize>(data.size()));
         out.flush();
-        if (!out) throw std::runtime_error(std::format("can't write {}", casement::narrow(temp.native())));
+        if (!out) throw std::runtime_error(std::format("can't write {}", everyscreen::narrow(temp.native())));
     }
     if (!MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-        throw std::runtime_error(std::format("can't replace {}: {}", casement::narrow(path.native()),
-                                             casement::system_message(GetLastError())));
+        throw std::runtime_error(std::format("can't replace {}: {}", everyscreen::narrow(path.native()),
+                                             everyscreen::system_message(GetLastError())));
 }
 
 struct BioFree {
@@ -103,22 +103,22 @@ void wipe(std::string& s) {
 
 fs::path data_folder() {
     wchar_t buf[MAX_PATH];
-    DWORD n = GetEnvironmentVariableW(L"CASEMENT_MOONLIGHT_DATA", buf, MAX_PATH);
+    DWORD n = GetEnvironmentVariableW(L"EVERYSCREEN_MOONLIGHT_DATA", buf, MAX_PATH);
     if (n > 0 && n < MAX_PATH) return fs::path(buf);
     PWSTR local = nullptr;
     fs::path base;
     if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &local))) base = local;
     CoTaskMemFree(local);
     if (base.empty()) throw std::runtime_error("Windows didn't say where the local application data folder is.");
-    return base / L"Casement" / L"plugin-data" / L"moonlight";
+    return base / L"EveryScreen" / L"plugin-data" / L"moonlight";
 }
 
 std::vector<std::uint8_t> protect(std::span<const std::uint8_t> data) {
     DATA_BLOB in{static_cast<DWORD>(data.size()), const_cast<BYTE*>(data.data())};
     DATA_BLOB out{};
-    if (!CryptProtectData(&in, L"Casement Moonlight client key", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN,
+    if (!CryptProtectData(&in, L"EveryScreen Moonlight client key", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN,
                           &out))
-        throw std::runtime_error("can't protect the client key: " + casement::system_message(GetLastError()));
+        throw std::runtime_error("can't protect the client key: " + everyscreen::system_message(GetLastError()));
     std::vector<std::uint8_t> result(out.pbData, out.pbData + out.cbData);
     LocalFree(out.pbData);
     return result;
@@ -212,7 +212,7 @@ Identity Identity::load(const fs::path& folder) {
     if (auto text = read_file(file)) {
         try {
             json j = json::parse(*text);
-            auto blob = casement::base64_decode(j.at("key").get<std::string>());
+            auto blob = everyscreen::base64_decode(j.at("key").get<std::string>());
             auto plain = blob ? unprotect(*blob) : std::nullopt;
             if (!plain) throw std::runtime_error("the client key can't be unlocked for this Windows user");
             std::string key_pem(plain->begin(), plain->end());
@@ -222,8 +222,8 @@ Identity Identity::load(const fs::path& folder) {
             wipe(key_pem);
             return id;
         } catch (const std::exception& e) {
-            casement::log::warn("{} can't be used ({}); making a new client certificate, hosts must be paired again",
-                                casement::narrow(file.native()), e.what());
+            everyscreen::log::warn("{} can't be used ({}); making a new client certificate, hosts must be paired again",
+                                everyscreen::narrow(file.native()), e.what());
         }
     }
 
@@ -233,9 +233,9 @@ Identity Identity::load(const fs::path& folder) {
     std::string key_pem = bio_text(key_bio.get());
     auto blob = protect(std::span(reinterpret_cast<const std::uint8_t*>(key_pem.data()), key_pem.size()));
     wipe(key_pem);
-    json j{{"uniqueid", id.unique_id()}, {"certificate", id.certificate_pem()}, {"key", casement::base64_encode(blob)}};
+    json j{{"uniqueid", id.unique_id()}, {"certificate", id.certificate_pem()}, {"key", everyscreen::base64_encode(blob)}};
     write_file(file, j.dump(2));
-    casement::log::info("made a new client certificate in {}", casement::narrow(folder.native()));
+    everyscreen::log::info("made a new client certificate in {}", everyscreen::narrow(folder.native()));
     return id;
 }
 

@@ -1,4 +1,4 @@
-// The plugin against a real Sunshine host, through Casement's side of the
+// The plugin against a real Sunshine host, through EveryScreen's side of the
 // protocol (tools/sim): pairing with the PIN from the tab, a wrong PIN,
 // the stream's picture, input reaching the host, sound, codecs, resume,
 // the default stream size, quit, the host ending the stream and a host
@@ -18,7 +18,7 @@
 //   MOONLIGHT_E2E_AUDIO=1         the host captures a tone and the plugin
 //                                 has an output device
 //
-// Without MOONLIGHT_E2E_HOST the tests skip, unless CASEMENT_E2E=1.
+// Without MOONLIGHT_E2E_HOST the tests skip, unless EVERYSCREEN_E2E=1.
 
 #include "check.h"
 
@@ -43,12 +43,12 @@
 #include <utility>
 #include <vector>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 #include "moonlight/http.h"
 #include "moonlight/options.h"
 #include "sim.h"
 
-using namespace casement::sim;
+using namespace everyscreen::sim;
 using namespace std::chrono_literals;
 using clk = std::chrono::steady_clock;
 
@@ -82,7 +82,7 @@ std::optional<Setup> setup() {
     Setup s;
     s.host = env("MOONLIGHT_E2E_HOST");
     if (s.host.empty()) {
-        if (env("CASEMENT_E2E") == "1") {
+        if (env("EVERYSCREEN_E2E") == "1") {
             std::fprintf(stderr, "MOONLIGHT_E2E_HOST isn't set; ci/e2e.sh sets it\n");
             CHECK(false);
         } else {
@@ -105,24 +105,24 @@ class Web {
 public:
     explicit Web(const Setup& s) : s_(s) {}
 
-    casement::sim::json post(const std::string& path, const std::string& body = "{}") {
+    everyscreen::sim::json post(const std::string& path, const std::string& body = "{}") {
         moonlight::http::Request r;
         r.method = "POST";
         r.target = path;
         r.body = body;
         std::string credentials = s_.user + ":" + s_.password;
-        r.headers = {{"Authorization", "Basic " + casement::base64_encode(std::span(
+        r.headers = {{"Authorization", "Basic " + everyscreen::base64_encode(std::span(
                                                       reinterpret_cast<const std::uint8_t*>(credentials.data()),
                                                       credentials.size()))},
                      {"Content-Type", "application/json"}};
         moonlight::http::Tls tls;
         tls.any_server = true;  // the web UI's self-signed certificate
         auto response = moonlight::http::fetch(s_.host, 47990, r, &tls);
-        return casement::sim::json::parse(response.body, nullptr, false);
+        return everyscreen::sim::json::parse(response.body, nullptr, false);
     }
 
     bool pin(const std::string& pin) {
-        auto j = post("/api/pin", casement::sim::json{{"pin", pin}, {"name", "casement-e2e"}}.dump());
+        auto j = post("/api/pin", everyscreen::sim::json{{"pin", pin}, {"name", "everyscreen-e2e"}}.dump());
         return j.is_object() && j.value("status", false);
     }
 
@@ -144,13 +144,13 @@ int current_game(const Setup& s) {
     return -1;
 }
 
-/// The plugin as Casement runs it, with the surfaces and acknowledgements
-/// Casement provides.
+/// The plugin as EveryScreen runs it, with the surfaces and acknowledgements
+/// EveryScreen provides.
 class Plugin {
 public:
     Plugin(const Setup& s, const std::string& address) {
-        c_ = Casement::spawn(plugin_path(), {}, true,
-                             {{"CASEMENT_MOONLIGHT_LOG", "debug"}, {"CASEMENT_MOONLIGHT_DATA", s.data}});
+        c_ = EveryScreen::spawn(plugin_path(), {}, true,
+                             {{"EVERYSCREEN_MOONLIGHT_LOG", "debug"}, {"EVERYSCREEN_MOONLIGHT_DATA", s.data}});
         REQUIRE(c_);
         REQUIRE(c_->hello());
         c_->connect(address);
@@ -268,7 +268,7 @@ private:
         }
     }
 
-    std::unique_ptr<Casement> c_;
+    std::unique_ptr<EveryScreen> c_;
     std::unique_ptr<HostSurface> surface_;
     std::uint32_t next_id_ = 0;
 };
@@ -371,7 +371,7 @@ TEST(e2e_pairs_and_streams) {
     CHECK_EQ(p.width, 1280u);
     check_picture(p, *s);
 
-    // Input: pointer, buttons, wheel and keys, as Casement sends them.
+    // Input: pointer, buttons, wheel and keys, as EveryScreen sends them.
     p.send(json{{"type", "pointer"}, {"x", 100}, {"y", 200}, {"buttons", 0}});
     p.send(json{{"type", "pointer"}, {"x", 100}, {"y", 200}, {"buttons", 1}});
     p.send(json{{"type", "pointer"}, {"x", 100}, {"y", 200}, {"buttons", 0}});

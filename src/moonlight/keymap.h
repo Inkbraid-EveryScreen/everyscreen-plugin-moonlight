@@ -1,4 +1,4 @@
-// Casement's keys (PC set-1 scancodes, 0x100 added for E0-prefixed keys)
+// EveryScreen's keys (PC set-1 scancodes, 0x100 added for E0-prefixed keys)
 // as GameStream keyboard events: Windows virtual-key codes as they are on a
 // US keyboard. The host turns them back into scancodes, so mapping by
 // position gives the right physical key whatever the layouts on either
@@ -46,7 +46,7 @@ struct KeyEvent {
     bool operator==(const KeyEvent&) const = default;
 };
 
-/// Turns Casement's key messages into keyboard events: tracks which keys
+/// Turns EveryScreen's key messages into keyboard events: tracks which keys
 /// are down for the modifier byte, drops repeated key-downs (the host
 /// repeats held keys itself) and joins Pause's two-part sequence.
 class Keyboard {
@@ -65,7 +65,7 @@ private:
     bool pause_prefix_ = false;
 };
 
-/// Casement sends Pause as 0x21D followed by 0x45; the plugin keeps track
+/// EveryScreen sends Pause as 0x21D followed by 0x45; the plugin keeps track
 /// of it under this code.
 inline constexpr std::uint32_t pause_scancode = 0x245;
 

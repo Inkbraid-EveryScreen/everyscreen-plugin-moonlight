@@ -183,7 +183,7 @@ std::optional<KeyEvent> Keyboard::key(std::uint32_t scancode, bool down) {
     auto m = map_scancode(scancode);
     if (!m) return std::nullopt;
     if (down) {
-        // Held keys repeat on the host; Casement's repeats would double them.
+        // Held keys repeat on the host; EveryScreen's repeats would double them.
         if (!down_.insert(scancode).second) return std::nullopt;
     } else {
         down_.erase(scancode);

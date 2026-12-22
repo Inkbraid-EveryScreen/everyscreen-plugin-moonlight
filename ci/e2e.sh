@@ -108,7 +108,7 @@ cat >"$WORK/apps.json" <<EOF
 { "env": {}, "apps": [ { "name": "Desktop", "image-path": "desktop.png" } ] }
 EOF
 cat >"$WORK/sunshine.conf" <<EOF
-sunshine_name = casement-e2e
+sunshine_name = everyscreen-e2e
 min_log_level = debug
 log_path = $WORK/sunshine.log
 file_state = $WORK/state.json
@@ -126,7 +126,7 @@ upnp = disabled
 notify_pre_releases = disabled
 origin_web_ui_allowed = pc
 EOF
-HOME="$WORK" sunshine "$WORK/sunshine.conf" --creds casement "$PASSWORD" >"$WORK/creds.log" 2>&1
+HOME="$WORK" sunshine "$WORK/sunshine.conf" --creds everyscreen "$PASSWORD" >"$WORK/creds.log" 2>&1
 DISPLAY=":$DISPLAY_NUMBER" HOME="$WORK" sunshine "$WORK/sunshine.conf" >"$WORK/sunshine.out" 2>&1 &
 PIDS+=($!)
 wait_for 60 "Sunshine" curl -sSf --noproxy '*' "http://127.0.0.1:47989/serverinfo?uniqueid=0&uuid=0"
@@ -138,7 +138,7 @@ log "Sunshine $SUNSHINE_VERSION is up (codecs $codecs)"
 windows_path() { echo "Z:${1//\//\\}"; }
 mkdir -p "$WORK/plugin-data"
 export MOONLIGHT_E2E_HOST=127.0.0.1
-export MOONLIGHT_E2E_WEB_USER=casement
+export MOONLIGHT_E2E_WEB_USER=everyscreen
 export MOONLIGHT_E2E_WEB_PASSWORD=$PASSWORD
 export MOONLIGHT_E2E_COLOUR=$COLOUR
 export MOONLIGHT_E2E_SUNSHINE_LOG
@@ -147,7 +147,7 @@ export MOONLIGHT_E2E_DATA
 MOONLIGHT_E2E_DATA=$(windows_path "$WORK/plugin-data")
 export MOONLIGHT_E2E_HEVC=$(( (codecs & 0x100) != 0 ))
 export MOONLIGHT_E2E_AUDIO=1
-export CASEMENT_E2E=1
+export EVERYSCREEN_E2E=1
 export WINEDEBUG=${WINEDEBUG:--all}
 
 ctest --test-dir "$BUILD" -L e2e --output-on-failure

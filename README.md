@@ -1,11 +1,12 @@
-# Moonlight support for Casement
+# Moonlight support for EveryScreen
 
-A protocol plugin for [Casement](https://github.com/Inkbraid-Casement/casement-plugin-protocol)
+A protocol plugin for
+[EveryScreen](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-protocol)
 that streams the desktop or a game from a computer running
 [Sunshine](https://github.com/LizardByte/Sunshine), the open-source host for
-the GameStream protocol that [Moonlight](https://moonlight-stream.org/)
-clients use. It pairs with the host, starts the app and shows the stream in
-a Casement tab, with keyboard, mouse and sound.
+the GameStream protocol that [Moonlight](https://moonlight-stream.org/) clients
+use. It pairs with the host, starts the app and shows the stream in an
+EveryScreen tab, with keyboard, mouse and sound.
 
 This is an independent project. It is not made or endorsed by the Moonlight
 project, LizardByte or NVIDIA; "Moonlight" names the software it works with.
@@ -29,25 +30,25 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Installing
 
 Download the zip for the latest release from this repository's
-[Releases](https://github.com/Inkbraid-Casement/casement-plugin-moonlight/releases)
+[Releases](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-moonlight/releases)
 and unpack it so that you get
 
 ```
-%LOCALAPPDATA%\Casement\plugins\
+%LOCALAPPDATA%\EveryScreen\plugins\
     moonlight\
         plugin.json
         icon.png
-        casement-moonlight.exe
+        everyscreen-moonlight.exe
         licenses\
 ```
 
-then restart Casement. The exe is self-contained (no DLLs, no runtime to
+then restart EveryScreen. The exe is self-contained (no DLLs, no runtime to
 install). Each release also carries its complete source; see
 [Licensing](#licensing).
 
 ## Connections
 
-Casement's connection dialog shows these fields:
+EveryScreen's connection dialog shows these fields:
 
 | Field | Address part | Meaning |
 |---|---|---|
@@ -78,7 +79,7 @@ moonlight://[fd00::20]:48989/Desktop?res=1920x1080&bitrate=30000
 `res=window`: protocol v1 doesn't tell a plugin how big its view is, so the
 plugin asks for the size of the primary screen, limited to 1080 lines and
 keeping the screen's shape (a 2560×1440 screen gives 1920×1080, a 3440×1440
-one 2576×1080). Casement scales the picture into the tab. The size is in
+one 2576×1080). EveryScreen scales the picture into the tab. The size is in
 the log. Other sizes from 256×144 up to 8192×8192 can be typed into the
 address.
 
@@ -87,9 +88,10 @@ encode it, and H.264 otherwise.
 
 ## How it works
 
-The plugin is a separate program that Casement starts for each tab. It talks
-to Casement through the [plugin protocol](docs/plugin-protocol.md) and to the
-host through [moonlight-common-c](https://github.com/moonlight-stream/moonlight-common-c),
+The plugin is a separate program that EveryScreen starts for each tab. It talks
+to EveryScreen through the [plugin protocol](docs/plugin-protocol.md) and to
+the host through
+[moonlight-common-c](https://github.com/moonlight-stream/moonlight-common-c),
 the library Moonlight's own clients use for the stream.
 
 1. **Host details.** It asks the host over plain HTTP for its id, version,
@@ -104,7 +106,7 @@ the library Moonlight's own clients use for the stream.
    a host that refuses ends the connection with `failed` and the reason.
 3. **The client's identity.** On first use the plugin creates its client
    certificate (RSA 2048, self-signed, as Moonlight's) and keeps it in
-   `%LOCALAPPDATA%\Casement\plugin-data\moonlight\`: `client.json` holds the
+   `%LOCALAPPDATA%\EveryScreen\plugin-data\moonlight\`: `client.json` holds the
    certificate and the private key encrypted with DPAPI for the current
    Windows user; `hosts.json` holds each paired host's certificate. All
    further requests go over HTTPS with both certificates checked: the
@@ -115,8 +117,8 @@ the library Moonlight's own clients use for the stream.
 5. **The stream.** moonlight-common-c sets up RTSP, video, audio and input.
    Video arrives as H.264 or HEVC and is decoded with FFmpeg, on the GPU with
    D3D11VA where possible, converted to BGRX by the GPU's video processor (or
-   swscale on the CPU) and copied into Casement's surface. One frame is in
-   flight at a time; a newer frame replaces one Casement hasn't taken yet.
+   swscale on the CPU) and copied into EveryScreen's surface. One frame is in
+   flight at a time; a newer frame replaces one EveryScreen hasn't taken yet.
    A decoding error asks the host for a key frame. Sound is Opus, decoded
    with libopus and played with WASAPI on the default output device,
    following it when the user picks another.
@@ -127,10 +129,10 @@ the library Moonlight's own clients use for the stream.
    left, middle and right buttons and the wheel. Every key and button still
    held is released when the stream ends.
 7. **The cursor.** Sunshine draws the pointer into the picture, so the
-   plugin sets Casement's cursor to a transparent one: only the streamed
+   plugin sets EveryScreen's cursor to a transparent one: only the streamed
    pointer shows, with the stream's delay, as in Moonlight.
 
-What Casement sees as `state`:
+What EveryScreen sees as `state`:
 
 | | |
 |---|---|
@@ -140,7 +142,7 @@ What Casement sees as `state`:
 
 On disconnect the plugin stops the stream and, with `quit`, asks the host to
 end the app. Sunshine answers that request only once its stream has ended,
-which can take longer than the two seconds Casement waits; it ends the app
+which can take longer than the two seconds EveryScreen waits; it ends the app
 anyway.
 
 ## Things to know
@@ -168,14 +170,14 @@ anyway.
   pointer need protocol v2 (P5).
 - **Resolution.** Sunshine fixes the stream size at launch, so resizing the
   tab scales the picture; the plugin doesn't declare `resize`.
-- **CPU cost.** Each frame is copied from the GPU into Casement's surface:
+- **CPU cost.** Each frame is copied from the GPU into EveryScreen's surface:
   about 500 MB/s at 1080p60, about 4 GB/s at 4K120. GPU surfaces (P10)
   would remove the copies.
 - **HDR** isn't requested; hosts stream SDR (Rec. 709).
-- **Logging.** The plugin logs to stderr, which Casement copies into its
-  log. `CASEMENT_MOONLIGHT_LOG` sets the level: `error`, `warn`, `info`
+- **Logging.** The plugin logs to stderr, which EveryScreen copies into its
+  log. `EVERYSCREEN_MOONLIGHT_LOG` sets the level: `error`, `warn`, `info`
   (default), `debug` or `trace` (`trace` includes the control API's replies,
-  never the pairing exchange). `CASEMENT_MOONLIGHT_DECODER=software` turns
+  never the pairing exchange). `EVERYSCREEN_MOONLIGHT_DECODER=software` turns
   hardware decoding off.
 
 ## Building
@@ -183,7 +185,7 @@ anyway.
 The deliverable is a Windows x64 program. Clone with the submodules:
 
 ```
-git clone --recursive https://github.com/Inkbraid-Casement/casement-plugin-moonlight
+git clone --recursive https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-moonlight
 ```
 
 ### Windows (MSVC)
@@ -202,7 +204,7 @@ ctest --test-dir build -L unit
 ```
 
 Everything, the C runtime included, is linked statically into
-`build\casement-moonlight.exe`. The `-release` triplet builds no debug
+`build\everyscreen-moonlight.exe`. The `-release` triplet builds no debug
 libraries; Debug builds need `x64-windows-static`. `ci/package.sh` puts the
 plugin folder together, as `.github/workflows/ci.yml` does.
 
@@ -226,7 +228,7 @@ cmake --build build
   as Sunshine and GeForce Experience send them, the launch URL, HTTP and
   TLS with certificate pinning against a local test server, the client
   identity and its DPAPI protection, the PIN screen, the frame hand-over to
-  Casement, and pairing: the crypto against vectors derived step by step
+  EveryScreen, and pairing: the crypto against vectors derived step by step
   from Moonlight's algorithm (`tools/pairing-vectors.py`, SHA-256 and SHA-1
   hosts), and whole pairings against a scripted host that checks like
   Sunshine (right PIN, wrong PIN, a host already pairing, refusal, a forged
@@ -237,7 +239,7 @@ cmake --build build
   ```
 
 - **End-to-end tests** (`tests/e2e`, 9 tests) run the real plugin exe under
-  Wine, with `tools/sim` playing Casement, against a real Sunshine:
+  Wine, with `tools/sim` playing EveryScreen, against a real Sunshine:
   pairing with the PIN read from the tab and entered through Sunshine's web
   API, a wrong PIN, the picture's colour, input reaching the host, sound
   and mute, the default `res=window` size, HEVC, resume without a new PIN,
@@ -253,7 +255,7 @@ cmake --build build
 
   It uses Sunshine's default ports (47984–48010, 47990) and needs sudo to
   install missing packages. Without a configured host the e2e tests skip,
-  unless `CASEMENT_E2E=1`.
+  unless `EVERYSCREEN_E2E=1`.
 
   Two things can't be checked there: Sunshine on Linux injects input through
   `/dev/uinput`, which containers usually lack, so the tests check
@@ -268,14 +270,14 @@ tests under Wine.
 
 ## Protocol v2
 
-These proposals for the next plugin protocol (numbers as in Casement's
+These proposals for the next plugin protocol (numbers as in EveryScreen's
 plugin specs) would help:
 
-- **P2, prompts:** show the PIN in Casement's own dialog instead of the
+- **P2, prompts:** show the PIN in EveryScreen's own dialog instead of the
   picture, and let the user cancel pairing.
 - **P1, progress text:** "Pairing…", "Starting Desktop…" while connecting.
-- **P3, data folder:** Casement names the folder for the pairing data instead
-  of the plugin choosing `%LOCALAPPDATA%\Casement\plugin-data\moonlight`.
+- **P3, data folder:** EveryScreen names the folder for the pairing data instead
+  of the plugin choosing `%LOCALAPPDATA%\EveryScreen\plugin-data\moonlight`.
 - **P9, initial size:** the view's size, so `res=window` matches the tab.
 - **P5, relative pointer:** raw mouse motion and a captured pointer, for
   games.
@@ -318,16 +320,16 @@ The pairing and launch code follows Moonlight's PC client,
 
 **Corresponding source.** GitHub's "Source code" archives of a tag leave
 out submodules, so every release carries the complete source as two more
-files next to the zip: `casement-moonlight-<version>-source.tar.gz` (this
+files next to the zip: `everyscreen-moonlight-<version>-source.tar.gz` (this
 repository with moonlight-common-c, ENet and nanors) and
-`casement-moonlight-<version>-third-party-sources.tar.gz` (the FFmpeg, Opus
+`everyscreen-moonlight-<version>-third-party-sources.tar.gz` (the FFmpeg, Opus
 and OpenSSL sources the release build used, with the vcpkg ports and
 triplet that built them). With these anyone can rebuild the exe, also with
 a modified FFmpeg, as the LGPL allows.
 
-Casement itself is a separate program that talks to this plugin only through
+EveryScreen itself is a separate program that talks to this plugin only through
 the documented protocol in [docs/plugin-protocol.md](docs/plugin-protocol.md);
 the plugin's licence does not extend to it. That document is a copy from
-[Inkbraid-Casement/casement-plugin-protocol](https://github.com/Inkbraid-Casement/casement-plugin-protocol),
+[Inkbraid-EveryScreen/everyscreen-plugin-protocol](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-protocol),
 licensed CC BY 4.0. The icon is the project's own artwork
 (`tools/make-icon.py`).

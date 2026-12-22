@@ -6,8 +6,8 @@
 #include <string_view>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "moonlight/options.h"
 
 namespace moonlight {
@@ -33,7 +33,7 @@ std::string launch_arguments(const LaunchParams& p) {
     return std::format(
         "appid={}&mode={}x{}x{}&additionalStates=1&sops={}&rikey={}&rikeyid={}&localAudioPlayMode={}"
         "&surroundAudioInfo={}&remoteControllersBitmap=0&gcmap=0&gcpersist=0{}",
-        p.app_id, p.width, p.height, fps, p.sops ? 1 : 0, casement::hex(p.ri_key), key_id, p.local_audio ? 1 : 0,
+        p.app_id, p.width, p.height, fps, p.sops ? 1 : 0, everyscreen::hex(p.ri_key), key_id, p.local_audio ? 1 : 0,
         p.surround_audio_info, p.extra);
 }
 
@@ -47,10 +47,10 @@ std::string NvHttp::get(Channel channel, std::string_view command, const std::st
     openssl_random(uuid);
     http::Request request;
     request.target = std::format("/{}?uniqueid={}&uuid={}{}{}", command,
-                                 nvidia_ ? std::string("0123456789ABCDEF") : identity_.unique_id(), casement::hex(uuid),
+                                 nvidia_ ? std::string("0123456789ABCDEF") : identity_.unique_id(), everyscreen::hex(uuid),
                                  arguments.empty() ? "" : "&", arguments);
     request.timeout = timeout;
-    casement::log::debug("{} /{}", channel == Channel::https ? "HTTPS" : "HTTP", command);
+    everyscreen::log::debug("{} /{}", channel == Channel::https ? "HTTPS" : "HTTP", command);
     http::Response response;
     if (channel == Channel::https) {
         http::Tls tls;
@@ -62,7 +62,7 @@ std::string NvHttp::get(Channel channel, std::string_view command, const std::st
         response = http::fetch(host_, http_port_, request, nullptr, canceller);
     }
     // Pairing replies carry key material; the rest may be logged.
-    if (command != "pair") casement::log::trace("{} answered {}: {}", command, response.status, response.body);
+    if (command != "pair") everyscreen::log::trace("{} answered {}: {}", command, response.status, response.body);
     return std::move(response.body);
 }
 

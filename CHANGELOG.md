@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Casement is now Inkbraid EveryScreen, and everything named after it is
+  renamed: the repository (`everyscreen-plugin-moonlight`), the
+  program (`everyscreen-moonlight.exe`), the release files, the environment
+  variables (`EVERYSCREEN_…`) and the manifest's format
+  (`everyscreen-plugin`). The plugin goes into
+  `%LOCALAPPDATA%\EveryScreen\plugins\`; Casement doesn't load it.
+- Paired hosts are kept in `%LOCALAPPDATA%\EveryScreen\plugin-data\moonlight\`
+  now, so hosts have to be paired again.
+
 ## 0.1.1 (2026-11-29)
 
 - The MSVC build's FFmpeg has only what the plugin uses, as the MinGW

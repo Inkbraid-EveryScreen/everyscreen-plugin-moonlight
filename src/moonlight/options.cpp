@@ -9,8 +9,8 @@
 #include <string_view>
 #include <system_error>
 
-#include "casement/address.h"
-#include "casement/log.h"
+#include "everyscreen/address.h"
+#include "everyscreen/log.h"
 
 namespace moonlight {
 
@@ -45,7 +45,7 @@ std::string_view to_string(Codec codec) {
 std::string Options::url_host() const { return ipv6 ? "[" + host + "]" : host; }
 
 std::optional<Options> parse_options(std::string_view address, std::string& error) {
-    auto a = casement::parse_address(address, error);
+    auto a = everyscreen::parse_address(address, error);
     if (!a) return std::nullopt;
     auto bad = [&](std::string why) {
         error = std::move(why);
@@ -58,7 +58,7 @@ std::optional<Options> parse_options(std::string_view address, std::string& erro
     o.ipv6 = a->ipv6;
     if (a->port) o.http_port = *a->port;
     if (!a->path.empty()) o.app = a->path;
-    if (!a->user.empty()) casement::log::warn("ignoring the user name in the address: Sunshine has none");
+    if (!a->user.empty()) everyscreen::log::warn("ignoring the user name in the address: Sunshine has none");
 
     for (const auto& [name, value] : a->query) {
         if (name == "res") {
@@ -97,7 +97,7 @@ std::optional<Options> parse_options(std::string_view address, std::string& erro
         } else if (name == "quit") {
             o.quit = a->flag("quit");
         } else {
-            casement::log::warn("ignoring the unknown address option “{}”", name);
+            everyscreen::log::warn("ignoring the unknown address option “{}”", name);
         }
     }
     return o;

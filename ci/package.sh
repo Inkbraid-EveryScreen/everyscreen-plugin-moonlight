@@ -3,7 +3,7 @@
 #
 #   ci/package.sh <build dir> <vcpkg triplet dir> <output dir>
 #
-# <output dir>/moonlight/ gets the exe, the files Casement reads and the
+# <output dir>/moonlight/ gets the exe, the files EveryScreen reads and the
 # licence of every library linked into the exe. The vcpkg triplet dir
 # (e.g. vcpkg/installed/x64-windows-static-release) has the licences of
 # the libraries vcpkg built.
@@ -21,7 +21,7 @@ dest="$out/moonlight"
 
 rm -rf "$dest"
 mkdir -p "$dest/licenses"
-cp "$build/casement-moonlight.exe" "$dest/"
+cp "$build/everyscreen-moonlight.exe" "$dest/"
 for f in plugin.json icon.png LICENSE README.md CHANGELOG.md; do cp "$root/$f" "$dest/"; done
 
 common="$root/third_party/moonlight-common-c"

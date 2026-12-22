@@ -20,7 +20,7 @@
 #include <string_view>
 #include <vector>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 #include "moonlight/pairing.h"
 #include "pairing_vectors.h"
 
@@ -30,7 +30,7 @@ using namespace std::chrono_literals;
 namespace {
 
 std::vector<std::uint8_t> unhex(std::string_view s) {
-    auto v = casement::parse_hex(s);
+    auto v = everyscreen::parse_hex(s);
     return v ? *v : std::vector<std::uint8_t>();
 }
 
@@ -173,7 +173,7 @@ private:
             auto h = digest(salted);
             key_.assign(h.begin(), h.begin() + 16);
             if (send_no_certificate) return reply("<paired>1</paired>");
-            return reply("<paired>1</paired><plaincert>" + casement::hex(bytes(host_.pem)) + "</plaincert>");
+            return reply("<paired>1</paired><plaincert>" + everyscreen::hex(bytes(host_.pem)) + "</plaincert>");
         }
         if (a.contains("phrase") && a["phrase"] == "pairchallenge") {
             CHECK(channel == Channel::https);
@@ -192,7 +192,7 @@ private:
             auto plain = digest(data);
             plain.insert(plain.end(), server_challenge_.begin(), server_challenge_.end());
             plain.resize((plain.size() + 15) / 16 * 16);
-            return reply("<paired>1</paired><challengeresponse>" + casement::hex(aes(true, plain)) +
+            return reply("<paired>1</paired><challengeresponse>" + everyscreen::hex(aes(true, plain)) +
                          "</challengeresponse>");
         }
         if (a.contains("serverchallengeresp")) {
@@ -200,7 +200,7 @@ private:
             auto out = secret_;
             auto sig = sign(sign_with_wrong_key ? wrong_key() : host_.key, secret_);
             out.insert(out.end(), sig.begin(), sig.end());
-            return reply("<paired>1</paired><pairingsecret>" + casement::hex(out) + "</pairingsecret>");
+            return reply("<paired>1</paired><pairingsecret>" + everyscreen::hex(out) + "</pairingsecret>");
         }
         if (a.contains("clientpairingsecret")) {
             ++pairing_secrets;
@@ -302,8 +302,8 @@ TEST(pairing_hash_follows_generation) {
 
 TEST(pairing_aes_key_vectors) {
     auto salt = unhex(vectors::salt);
-    CHECK_EQ(casement::hex(pairing::aes_key(pairing::Hash::sha256, salt, vectors::pin)), std::string(sha256.aes_key));
-    CHECK_EQ(casement::hex(pairing::aes_key(pairing::Hash::sha1, salt, vectors::pin)), std::string(sha1.aes_key));
+    CHECK_EQ(everyscreen::hex(pairing::aes_key(pairing::Hash::sha256, salt, vectors::pin)), std::string(sha256.aes_key));
+    CHECK_EQ(everyscreen::hex(pairing::aes_key(pairing::Hash::sha1, salt, vectors::pin)), std::string(sha1.aes_key));
 }
 
 TEST(pairing_aes_round_trip) {
@@ -312,7 +312,7 @@ TEST(pairing_aes_round_trip) {
     auto cipher = pairing::encrypt(plain, key);
     // The vector's clientchallenge argument ends with the encrypted challenge.
     std::string expected(sha256.clientchallenge.substr(sha256.clientchallenge.find("clientchallenge=") + 16));
-    CHECK_EQ(casement::hex(cipher), expected);
+    CHECK_EQ(everyscreen::hex(cipher), expected);
     CHECK(pairing::decrypt(cipher, key) == plain);
 }
 

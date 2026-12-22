@@ -4,8 +4,8 @@
 
 #include <cstring>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
 namespace moonlight {
 
@@ -48,7 +48,7 @@ void draw_screen(const Screen& screen, std::uint8_t* bgrx, int width, int height
     void* bits = nullptr;
     HBITMAP bitmap = dc ? CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, nullptr, 0) : nullptr;
     if (!bitmap || !bits) {
-        casement::log::error("can't draw text: {}", casement::system_message(GetLastError()));
+        everyscreen::log::error("can't draw text: {}", everyscreen::system_message(GetLastError()));
         for (int y = 0; y < height; ++y) std::memset(bgrx + y * stride, 0, std::size_t(width) * 4);
         if (dc) DeleteDC(dc);
         return;
@@ -81,14 +81,14 @@ void draw_screen(const Screen& screen, std::uint8_t* bgrx, int width, int height
 
 Screen pin_screen(const std::string& pin, const std::string& host) {
     Screen s;
-    std::wstring h = casement::widen(host);
+    std::wstring h = everyscreen::widen(host);
     s.title = L"Pair with " + h;
     // Spaced digits read better at this size.
-    for (wchar_t c : casement::widen(pin)) {
+    for (wchar_t c : everyscreen::widen(pin)) {
         if (!s.big.empty()) s.big += L' ';
         s.big += c;
     }
-    s.text = L"Enter PIN " + casement::widen(pin) + L" on " + h + L" (Sunshine web UI → PIN)";
+    s.text = L"Enter PIN " + everyscreen::widen(pin) + L" on " + h + L" (Sunshine web UI → PIN)";
     s.note = L"Waiting for the PIN to be entered on the host…";
     return s;
 }

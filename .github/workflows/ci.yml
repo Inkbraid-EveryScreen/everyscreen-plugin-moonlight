@@ -72,7 +72,7 @@ jobs:
         run: ci/package.sh build "$(cygpath -m "$VCPKG_ROOT")/installed/$VCPKG_TRIPLET" dist
       - uses: actions/upload-artifact@v4
         with:
-          name: casement-moonlight-windows-x64
+          name: everyscreen-moonlight-windows-x64
           path: dist/
 
   linux:
@@ -113,7 +113,7 @@ jobs:
       - name: End-to-end tests
         env:
           WINEDEBUG: -all
-          CASEMENT_E2E: "1"
+          EVERYSCREEN_E2E: "1"
         run: ci/e2e.sh build
       - name: Keep the end-to-end logs
         if: failure()

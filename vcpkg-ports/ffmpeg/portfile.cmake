@@ -774,7 +774,7 @@ if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     set(OPTIONS "${OPTIONS} --pkg-config-flags=--static")
 endif()
 
-# casement-plugin-moonlight: only what the plugin uses, as ci/mingw-deps.sh
+# everyscreen-plugin-moonlight: only what the plugin uses, as ci/mingw-deps.sh
 # builds FFmpeg for MinGW: the H.264 and HEVC decoders and parsers with
 # D3D11VA decoding, and swscale.
 string(APPEND OPTIONS " --disable-everything --disable-network"

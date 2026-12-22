@@ -25,7 +25,7 @@ namespace {
 fs::path temp_folder(const char* name) {
     wchar_t buf[MAX_PATH];
     GetTempPathW(MAX_PATH, buf);
-    fs::path p = fs::path(buf) / ("casement-moonlight-test-" + std::to_string(GetCurrentProcessId())) / name;
+    fs::path p = fs::path(buf) / ("everyscreen-moonlight-test-" + std::to_string(GetCurrentProcessId())) / name;
     std::error_code ec;
     fs::remove_all(p, ec);
     fs::create_directories(p);
@@ -110,11 +110,11 @@ TEST(host_store) {
 }
 
 TEST(data_folder_location) {
-    SetEnvironmentVariableW(L"CASEMENT_MOONLIGHT_DATA", nullptr);
+    SetEnvironmentVariableW(L"EVERYSCREEN_MOONLIGHT_DATA", nullptr);
     fs::path p = data_folder();
-    CHECK(p.wstring().ends_with(L"\\Casement\\plugin-data\\moonlight") ||
-          p.wstring().ends_with(L"/Casement/plugin-data/moonlight"));
-    SetEnvironmentVariableW(L"CASEMENT_MOONLIGHT_DATA", L"C:\\elsewhere");
+    CHECK(p.wstring().ends_with(L"\\EveryScreen\\plugin-data\\moonlight") ||
+          p.wstring().ends_with(L"/EveryScreen/plugin-data/moonlight"));
+    SetEnvironmentVariableW(L"EVERYSCREEN_MOONLIGHT_DATA", L"C:\\elsewhere");
     CHECK(data_folder() == fs::path(L"C:\\elsewhere"));
-    SetEnvironmentVariableW(L"CASEMENT_MOONLIGHT_DATA", nullptr);
+    SetEnvironmentVariableW(L"EVERYSCREEN_MOONLIGHT_DATA", nullptr);
 }

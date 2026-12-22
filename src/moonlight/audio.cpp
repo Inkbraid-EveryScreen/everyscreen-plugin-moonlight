@@ -17,8 +17,8 @@
 #include <memory>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "moonlight/hresult.h"
 
 namespace moonlight {
@@ -229,14 +229,14 @@ struct AudioPlayer::Impl {
             close_device();
             return fail("can't start the audio output", hr);
         }
-        casement::log::info("audio: {} Hz, {} channels on the default output{}", device_rate, device_channels,
+        everyscreen::log::info("audio: {} Hz, {} channels on the default output{}", device_rate, device_channels,
                             convert_rate ? " (resampled)" : "");
         warned = false;
         return true;
     }
 
     bool fail(const char* what, HRESULT hr) {
-        if (!warned) casement::log::warn("{}: {}", what, hresult_text(hr));
+        if (!warned) everyscreen::log::warn("{}: {}", what, hresult_text(hr));
         warned = true;
         return false;
     }
@@ -247,7 +247,7 @@ struct AudioPlayer::Impl {
             com = SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE;
         }
         if (watcher && watcher->changed.exchange(false)) {
-            casement::log::info("audio: the default output changed");
+            everyscreen::log::info("audio: the default output changed");
             close_device();
             next_attempt = {};
         }
@@ -300,7 +300,7 @@ struct AudioPlayer::Impl {
     }
 
     void lost(HRESULT hr) {
-        casement::log::warn("audio output lost: {}", hresult_text(hr));
+        everyscreen::log::warn("audio output lost: {}", hresult_text(hr));
         close_device();
         next_attempt = {};
     }
@@ -319,11 +319,11 @@ int AudioPlayer::init(const _OPUS_MULTISTREAM_CONFIGURATION& config) {
     d.decoder = opus_multistream_decoder_create(config.sampleRate, config.channelCount, config.streams,
                                                 config.coupledStreams, config.mapping, &err);
     if (!d.decoder) {
-        casement::log::error("can't start the Opus decoder: {}", opus_strerror(err));
+        everyscreen::log::error("can't start the Opus decoder: {}", opus_strerror(err));
         return -1;
     }
     d.pcm.resize(std::size_t(d.samples_per_frame) * d.channels);
-    casement::log::info("audio: Opus {} Hz, {} channels, {} samples per packet", d.rate, d.channels,
+    everyscreen::log::info("audio: Opus {} Hz, {} channels, {} samples per packet", d.rate, d.channels,
                         d.samples_per_frame);
     return 0;
 }
@@ -334,7 +334,7 @@ void AudioPlayer::play(const char* data, int length) {
     int frames = opus_multistream_decode_float(d.decoder, reinterpret_cast<const unsigned char*>(data),
                                                data ? length : 0, d.pcm.data(), d.samples_per_frame, 0);
     if (frames <= 0) {
-        casement::log::debug("audio: can't decode a packet: {}", opus_strerror(frames));
+        everyscreen::log::debug("audio: can't decode a packet: {}", opus_strerror(frames));
         return;
     }
     ++d.packets;
@@ -346,14 +346,14 @@ void AudioPlayer::play(const char* data, int length) {
             d.client->Reset();  // what was queued would play late
             d.started = false;
             d.paused = true;
-            casement::log::info("audio: output paused");
+            everyscreen::log::info("audio: output paused");
         }
         return;
     }
     d.write(d.pcm.data(), frames);
     if (d.client && !d.started) {
         if (SUCCEEDED(d.client->Start())) {
-            if (d.paused) casement::log::info("audio: output resumed");
+            if (d.paused) everyscreen::log::info("audio: output resumed");
             d.started = true;
             d.paused = false;
         }
@@ -363,7 +363,7 @@ void AudioPlayer::play(const char* data, int length) {
 void AudioPlayer::cleanup() {
     Impl& d = *impl_;
     if (d.decoder)
-        casement::log::info("audio: {} packets decoded, {} frames played, peak level {:.3f}", d.packets, d.played,
+        everyscreen::log::info("audio: {} packets decoded, {} frames played, peak level {:.3f}", d.packets, d.played,
                             d.peak);
     bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
     d.close_device();

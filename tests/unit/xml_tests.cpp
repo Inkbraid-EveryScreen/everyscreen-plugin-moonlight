@@ -13,7 +13,7 @@ namespace {
 // Captured from Sunshine 2026.516.143833 over HTTP.
 constexpr std::string_view sunshine_serverinfo =
     R"(<?xml version="1.0" encoding="utf-8"?>
-<root status_code="200"><hostname>casement-e2e</hostname><appversion>7.1.431.-1</appversion><GfeVersion>3.23.0.74</GfeVersion><uniqueid>DDC3ACA7-693E-AE2E-7D0F-280503CF5F8C</uniqueid><HttpsPort>47984</HttpsPort><ExternalPort>47989</ExternalPort><MaxLumaPixelsHEVC>0</MaxLumaPixelsHEVC><mac>00:00:00:00:00:00</mac><LocalIP>127.0.0.1</LocalIP><ServerCodecModeSupport>262401</ServerCodecModeSupport><PairStatus>0</PairStatus><currentgame>0</currentgame><state>SUNSHINE_SERVER_FREE</state></root>)";
+<root status_code="200"><hostname>everyscreen-e2e</hostname><appversion>7.1.431.-1</appversion><GfeVersion>3.23.0.74</GfeVersion><uniqueid>DDC3ACA7-693E-AE2E-7D0F-280503CF5F8C</uniqueid><HttpsPort>47984</HttpsPort><ExternalPort>47989</ExternalPort><MaxLumaPixelsHEVC>0</MaxLumaPixelsHEVC><mac>00:00:00:00:00:00</mac><LocalIP>127.0.0.1</LocalIP><ServerCodecModeSupport>262401</ServerCodecModeSupport><PairStatus>0</PairStatus><currentgame>0</currentgame><state>SUNSHINE_SERVER_FREE</state></root>)";
 
 // The shape of a GeForce Experience reply.
 constexpr std::string_view gfe_serverinfo =
@@ -38,7 +38,7 @@ constexpr std::string_view sunshine_applist =
 
 TEST(xml_sunshine_serverinfo) {
     ServerInfo s = parse_serverinfo(sunshine_serverinfo);
-    CHECK_EQ(s.hostname, std::string("casement-e2e"));
+    CHECK_EQ(s.hostname, std::string("everyscreen-e2e"));
     CHECK_EQ(s.uniqueid, std::string("DDC3ACA7-693E-AE2E-7D0F-280503CF5F8C"));
     CHECK_EQ(s.appversion, std::string("7.1.431.-1"));
     CHECK_EQ(s.gfeversion, std::string("3.23.0.74"));

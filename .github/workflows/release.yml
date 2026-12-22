@@ -69,12 +69,12 @@ jobs:
         run: ci/package.sh build "$(cygpath -m "$VCPKG_ROOT")/installed/$VCPKG_TRIPLET" dist
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist/moonlight -DestinationPath "casement-moonlight-${{ github.ref_name }}-windows-x64.zip"
+        run: Compress-Archive -Path dist/moonlight -DestinationPath "everyscreen-moonlight-${{ github.ref_name }}-windows-x64.zip"
       - name: Third-party sources
         shell: bash
         run: |
           root=$(cygpath -m "$VCPKG_ROOT")
-          name="casement-moonlight-$GITHUB_REF_NAME-third-party-sources"
+          name="everyscreen-moonlight-$GITHUB_REF_NAME-third-party-sources"
           mkdir -p "$name/vcpkg/ports" "$name/vcpkg/triplets"
           cp "$root"/downloads/ffmpeg-ffmpeg-*.tar.gz "$root"/downloads/xiph-opus-*.tar.gz \
             "$root"/downloads/openssl-openssl-*.tar.gz "$name/"
@@ -83,7 +83,7 @@ jobs:
           for port in opus openssl; do cp -r "$root/ports/$port" "$name/vcpkg/ports/"; done
           cp "$root/triplets/community/$VCPKG_TRIPLET.cmake" "$name/vcpkg/triplets/"
           {
-            echo "The sources of the libraries linked into casement-moonlight.exe $GITHUB_REF_NAME,"
+            echo "The sources of the libraries linked into everyscreen-moonlight.exe $GITHUB_REF_NAME,"
             echo "as vcpkg $VCPKG_COMMIT_ID (https://github.com/microsoft/vcpkg) downloaded"
             echo "them, and the vcpkg ports (build scripts and patches; FFmpeg's is the"
             echo "plugin's overlay port) and triplet that built them: \"vcpkg install --triplet"
@@ -95,8 +95,8 @@ jobs:
         with:
           name: windows
           path: |
-            casement-moonlight-*-windows-x64.zip
-            casement-moonlight-*-third-party-sources.tar.gz
+            everyscreen-moonlight-*-windows-x64.zip
+            everyscreen-moonlight-*-third-party-sources.tar.gz
 
   source:
     name: Source with submodules
@@ -106,11 +106,11 @@ jobs:
         with:
           submodules: recursive
       - name: Archive
-        run: ci/source-archive.sh "casement-moonlight-$GITHUB_REF_NAME-source.tar.gz"
+        run: ci/source-archive.sh "everyscreen-moonlight-$GITHUB_REF_NAME-source.tar.gz"
       - uses: actions/upload-artifact@v4
         with:
           name: source
-          path: casement-moonlight-*-source.tar.gz
+          path: everyscreen-moonlight-*-source.tar.gz
 
   publish:
     name: Publish

@@ -3,7 +3,7 @@
 `ffmpeg` is vcpkg's own port at commit
 `9eec002df1cd109f8f104cd966a763daf9751489` (the builtin-baseline in
 `vcpkg.json`), with one addition to `portfile.cmake`, marked
-`casement-plugin-moonlight`: FFmpeg is configured with only what the plugin
+`everyscreen-plugin-moonlight`: FFmpeg is configured with only what the plugin
 uses, the H.264 and HEVC decoders and parsers with D3D11VA decoding, as
 `ci/mingw-deps.sh` builds it for MinGW.
 

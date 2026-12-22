@@ -23,8 +23,8 @@ extern "C" {
 #include <utility>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "moonlight/hresult.h"
 
 namespace moonlight {
@@ -74,7 +74,7 @@ constexpr GUID profile_hevc = {0x5b11d51b, 0x2f4c, 0x4452, {0xbc, 0xc3, 0x09, 0x
 
 bool software_forced() {
     char v[32];
-    DWORD n = GetEnvironmentVariableA("CASEMENT_MOONLIGHT_DECODER", v, sizeof(v));
+    DWORD n = GetEnvironmentVariableA("EVERYSCREEN_MOONLIGHT_DECODER", v, sizeof(v));
     return n > 0 && n < sizeof(v) && _stricmp(v, "software") == 0;
 }
 
@@ -86,7 +86,7 @@ Com<ID3D11Device> create_device() {
                                    levels, static_cast<UINT>(std::size(levels)), D3D11_SDK_VERSION, device.put(),
                                    nullptr, nullptr);
     if (FAILED(hr)) {
-        casement::log::info("no D3D11 video device: {}", hresult_text(hr));
+        everyscreen::log::info("no D3D11 video device: {}", hresult_text(hr));
         device.reset();
     }
     return device;
@@ -97,7 +97,7 @@ std::string adapter_name(const Com<ID3D11Device>& device) {
     Com<IDXGIAdapter> adapter;
     DXGI_ADAPTER_DESC desc{};
     if (dxgi && SUCCEEDED(dxgi->GetAdapter(adapter.put())) && SUCCEEDED(adapter->GetDesc(&desc)))
-        return casement::narrow(desc.Description);
+        return everyscreen::narrow(desc.Description);
     return "unknown GPU";
 }
 
@@ -203,7 +203,7 @@ public:
         stream.pInputSurface = inputs_[slice].get();
         HRESULT hr = video_context_->VideoProcessorBlt(processor_.get(), output_view_.get(), 0, 1, &stream);
         if (FAILED(hr)) {
-            casement::log::warn("video processor: {}", hresult_text(hr));
+            everyscreen::log::warn("video processor: {}", hresult_text(hr));
             return false;
         }
         context_->CopyResource(staging_.get(), output_.get());
@@ -211,7 +211,7 @@ public:
         // Waits for the GPU; the decoder may reuse the frame once this returns.
         hr = context_->Map(staging_.get(), 0, D3D11_MAP_READ, 0, &mapped);
         if (FAILED(hr)) {
-            casement::log::warn("reading the picture: {}", hresult_text(hr));
+            everyscreen::log::warn("reading the picture: {}", hresult_text(hr));
             return false;
         }
         sink.write_frame([&](std::uint8_t* bgrx, std::size_t stride) {
@@ -270,14 +270,14 @@ constexpr int failures_before_reset = 20;
 HardwareDecoding probe_hardware_decoding() {
     HardwareDecoding hw;
     if (software_forced()) {
-        casement::log::info("software decoding (CASEMENT_MOONLIGHT_DECODER=software)");
+        everyscreen::log::info("software decoding (EVERYSCREEN_MOONLIGHT_DECODER=software)");
         return hw;
     }
     Com<ID3D11Device> device = create_device();
     if (!device) return hw;
     auto video = device.as<ID3D11VideoDevice>();
     if (!video) {
-        casement::log::info("the D3D11 device has no video decoder");
+        everyscreen::log::info("the D3D11 device has no video decoder");
         return hw;
     }
     hw.adapter = adapter_name(device);
@@ -293,7 +293,7 @@ HardwareDecoding probe_hardware_decoding() {
         if (SUCCEEDED(video->CheckVideoDecoderFormat(&profile, DXGI_FORMAT_NV12, &supported)) && supported)
             *which = true;
     }
-    casement::log::info("{}: D3D11VA H.264 {}, HEVC {}", hw.adapter, hw.h264 ? "yes" : "no", hw.hevc ? "yes" : "no");
+    everyscreen::log::info("{}: D3D11VA H.264 {}, HEVC {}", hw.adapter, hw.h264 ? "yes" : "no", hw.hevc ? "yes" : "no");
     return hw;
 }
 
@@ -331,7 +331,7 @@ struct VideoDecoder::Impl {
         for (const AVPixelFormat* p = formats; *p != AV_PIX_FMT_NONE; ++p) {
             const AVPixFmtDescriptor* d = av_pix_fmt_desc_get(*p);
             if (d && !(d->flags & AV_PIX_FMT_FLAG_HWACCEL)) {
-                if (self->hardware) casement::log::warn("hardware decoding failed to start; decoding in software");
+                if (self->hardware) everyscreen::log::warn("hardware decoding failed to start; decoding in software");
                 self->hardware = false;
                 return *p;
             }
@@ -348,7 +348,7 @@ struct VideoDecoder::Impl {
         d3d->device = device.get();
         device->AddRef();  // FFmpeg releases its reference
         if (int r = av_hwdevice_ctx_init(hw_device); r < 0) {
-            casement::log::warn("D3D11VA: {}", av_error(r));
+            everyscreen::log::warn("D3D11VA: {}", av_error(r));
             av_buffer_unref(&hw_device);
             return false;
         }
@@ -378,10 +378,10 @@ struct VideoDecoder::Impl {
             ctx->thread_count = static_cast<int>(std::clamp(std::thread::hardware_concurrency(), 1u, 4u));
         }
         if (int r = avcodec_open2(ctx, codec, nullptr); r < 0) {
-            casement::log::error("can't open the {} decoder: {}", codec->name, av_error(r));
+            everyscreen::log::error("can't open the {} decoder: {}", codec->name, av_error(r));
             return false;
         }
-        casement::log::info("decoding {} {}x{} in {}", codec->name, width, height,
+        everyscreen::log::info("decoding {} {}x{} in {}", codec->name, width, height,
                             hardware ? "hardware (D3D11VA)" : "software");
         return true;
     }
@@ -398,7 +398,7 @@ struct VideoDecoder::Impl {
         sws = sws_getCachedContext(sws, f->width, f->height, static_cast<AVPixelFormat>(f->format), width, height,
                                    AV_PIX_FMT_BGRA, SWS_BILINEAR, nullptr, nullptr, nullptr);
         if (!sws) {
-            casement::log::error("can't convert {} pictures",
+            everyscreen::log::error("can't convert {} pictures",
                                  av_get_pix_fmt_name(static_cast<AVPixelFormat>(f->format)));
             return;
         }
@@ -415,7 +415,7 @@ struct VideoDecoder::Impl {
     void present(AVFrame* f) {
         ++frames;
         if (f->width != width || f->height != height) {
-            casement::log::info("the stream is now {}x{}", f->width, f->height);
+            everyscreen::log::info("the stream is now {}x{}", f->width, f->height);
             width = f->width;
             height = f->height;
             processor.reset();
@@ -426,7 +426,7 @@ struct VideoDecoder::Impl {
             if (!processor && !processor_failed) {
                 processor = std::make_unique<VideoProcessor>();
                 if (!processor->init(device.get(), width, height)) {
-                    casement::log::warn("no D3D11 video processor; converting on the CPU");
+                    everyscreen::log::warn("no D3D11 video processor; converting on the CPU");
                     processor.reset();
                     processor_failed = true;
                 }
@@ -434,7 +434,7 @@ struct VideoDecoder::Impl {
             if (processor && processor->convert(f, sink)) return;
             av_frame_unref(sw_frame);
             if (int r = av_hwframe_transfer_data(sw_frame, f, 0); r < 0) {
-                casement::log::warn("can't read the decoded picture: {}", av_error(r));
+                everyscreen::log::warn("can't read the decoded picture: {}", av_error(r));
                 return;
             }
             convert_software(sw_frame);
@@ -445,14 +445,14 @@ struct VideoDecoder::Impl {
     }
 
     int failed(const char* what, int err) {
-        casement::log::warn("{}: {}", what, av_error(err));
+        everyscreen::log::warn("{}: {}", what, av_error(err));
         if (++failures >= failures_before_reset) {
             // The decoder is in a bad state: start a new one, in software if
             // the hardware one keeps failing.
-            casement::log::warn("resetting the decoder after {} failures", failures);
+            everyscreen::log::warn("resetting the decoder after {} failures", failures);
             bool was_hardware = hardware;
             open(false);
-            if (was_hardware) casement::log::warn("continuing with software decoding");
+            if (was_hardware) everyscreen::log::warn("continuing with software decoding");
             failures = 0;
         }
         return DR_NEED_IDR;
@@ -473,7 +473,7 @@ bool VideoDecoder::setup(int video_format, int width, int height) {
     else if (video_format & VIDEO_FORMAT_MASK_H264) d.codec = avcodec_find_decoder(AV_CODEC_ID_H264);
     else d.codec = nullptr;
     if (!d.codec) {
-        casement::log::error("no decoder for video format {:#x}", video_format);
+        everyscreen::log::error("no decoder for video format {:#x}", video_format);
         return false;
     }
     d.packet = av_packet_alloc();

@@ -1,11 +1,11 @@
 // What the plugin keeps between connections, in
-// %LOCALAPPDATA%\Casement\plugin-data\moonlight\:
+// %LOCALAPPDATA%\EveryScreen\plugin-data\moonlight\:
 //
 //   client.json  the client's certificate, its private key (protected with
 //                DPAPI for the current Windows user) and its unique ID
 //   hosts.json   each paired host's certificate, by the host's uniqueid
 //
-// Protocol v1 doesn't name a data folder; proposal P3 would let Casement
+// Protocol v1 doesn't name a data folder; proposal P3 would let EveryScreen
 // pass one in `connect`.
 
 #pragma once
@@ -21,8 +21,8 @@
 
 namespace moonlight {
 
-/// The plugin's data folder: CASEMENT_MOONLIGHT_DATA when set (tests,
-/// portable setups), otherwise %LOCALAPPDATA%\Casement\plugin-data\moonlight.
+/// The plugin's data folder: EVERYSCREEN_MOONLIGHT_DATA when set (tests,
+/// portable setups), otherwise %LOCALAPPDATA%\EveryScreen\plugin-data\moonlight.
 std::filesystem::path data_folder();
 
 /// DPAPI for the current user.

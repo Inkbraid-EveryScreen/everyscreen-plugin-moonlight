@@ -2,7 +2,7 @@
 //
 // The preferred path is D3D11VA: FFmpeg decodes on the GPU into NV12
 // textures, a D3D11 video processor converts them to BGRA, and a staging
-// texture brings the picture to the CPU for Casement's surface. Without a
+// texture brings the picture to the CPU for EveryScreen's surface. Without a
 // usable GPU decoder FFmpeg decodes in software and swscale converts.
 
 #pragma once
@@ -26,7 +26,7 @@ struct HardwareDecoding {
 };
 
 /// Asks the GPU driver; nothing when D3D11 video isn't available (as under
-/// Wine) or CASEMENT_MOONLIGHT_DECODER=software.
+/// Wine) or EVERYSCREEN_MOONLIGHT_DECODER=software.
 HardwareDecoding probe_hardware_decoding();
 
 class VideoDecoder {

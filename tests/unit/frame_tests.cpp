@@ -1,7 +1,7 @@
-// The way pictures reach Casement: one frame in flight, nothing written to
+// The way pictures reach EveryScreen: one frame in flight, nothing written to
 // the surface while it is, and a newer picture replacing a waiting one.
 // Runs the plugin's DisplaySink on the real protocol layer, with a pipe as
-// Casement and a file mapping as the surface.
+// EveryScreen and a file mapping as the surface.
 
 #include "check.h"
 
@@ -13,16 +13,16 @@
 #include <optional>
 #include <vector>
 
-#include "casement/protocol.h"
+#include "everyscreen/protocol.h"
 #include "moonlight/frames.h"
 #include "moonlight/screen.h"
 
 using namespace moonlight;
-using casement::json;
+using everyscreen::json;
 
 namespace {
 
-/// Casement's end of the plugin's output.
+/// EveryScreen's end of the plugin's output.
 class Pipe {
 public:
     Pipe() { CreatePipe(&read_, &write_, nullptr, 1 << 20); }
@@ -36,7 +36,7 @@ public:
     std::optional<json> next() {
         DWORD available = 0;
         if (!PeekNamedPipe(read_, nullptr, 0, nullptr, &available, nullptr) || available == 0) return std::nullopt;
-        return casement::read_message(read_);
+        return everyscreen::read_message(read_);
     }
 
 private:
@@ -44,11 +44,11 @@ private:
     HANDLE write_ = nullptr;
 };
 
-/// A surface as Casement makes one, given to the display as a `surface`
+/// A surface as EveryScreen makes one, given to the display as a `surface`
 /// message.
 class TestSurface {
 public:
-    TestSurface(casement::Host& host, std::uint32_t id, std::uint32_t width, std::uint32_t height)
+    TestSurface(everyscreen::Host& host, std::uint32_t id, std::uint32_t width, std::uint32_t height)
         : stride_(width * 4 + 32) {
         std::size_t size = std::size_t{stride_} * height;
         mapping_ =
@@ -95,7 +95,7 @@ constexpr std::uint32_t red = 0xFFFF0000, green = 0xFF00FF00, blue = 0xFF0000FF;
 
 TEST(frames_one_in_flight_newest_wins) {
     Pipe pipe;
-    casement::Host host(pipe.writer());
+    everyscreen::Host host(pipe.writer());
     DisplaySink sink(host);
 
     // Nothing to draw into before the size is known.
@@ -157,7 +157,7 @@ TEST(frames_one_in_flight_newest_wins) {
 
 TEST(frames_new_size_new_surface) {
     Pipe pipe;
-    casement::Host host(pipe.writer());
+    everyscreen::Host host(pipe.writer());
     DisplaySink sink(host);
     sink.set_size(screen_width, screen_height);
     REQUIRE(pipe.next());

@@ -20,8 +20,8 @@
 #include <system_error>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
 namespace moonlight::http {
 
@@ -114,7 +114,7 @@ public:
         std::string port_text = std::to_string(port);
         if (int r = getaddrinfo(host_.c_str(), port_text.c_str(), &hints, &found); r != 0 || !found)
             throw Error(Error::Kind::resolve, std::format("Can't find the host {}: {}", host_,
-                                                          casement::system_message(static_cast<unsigned long>(r))));
+                                                          everyscreen::system_message(static_cast<unsigned long>(r))));
         std::unique_ptr<addrinfo, decltype(&freeaddrinfo)> list(found, &freeaddrinfo);
         std::string last_error = "no address";
         for (addrinfo* entry = found; entry; entry = entry->ai_next) {
@@ -140,7 +140,7 @@ public:
                 if (so_error == 0) return;
                 err = so_error;
             }
-            last_error = casement::system_message(static_cast<unsigned long>(err));
+            last_error = everyscreen::system_message(static_cast<unsigned long>(err));
             close_socket();
         }
         throw Error(Error::Kind::connect, std::format("Can't connect to {} port {}: {}", host_, port, last_error));
@@ -240,7 +240,7 @@ private:
     Error io_error(std::string_view what, int err) {
         if (cancel_ && cancel_->cancelled()) return Error(Error::Kind::cancelled, "Cancelled.");
         return Error(Error::Kind::io, std::format("{} {} failed: {}", what, host_,
-                                                  casement::system_message(static_cast<unsigned long>(err))));
+                                                  everyscreen::system_message(static_cast<unsigned long>(err))));
     }
 
     void check_cancelled() {

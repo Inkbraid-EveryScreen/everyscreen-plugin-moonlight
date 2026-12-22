@@ -16,7 +16,7 @@ void DisplaySink::write_frame(const std::function<void(std::uint8_t* bgrx, std::
     if (d->width() == 0) return;
     draw(d->buffer(), d->stride());
     ++written_;
-    // The whole picture changed. flush() sends it now if Casement has
+    // The whole picture changed. flush() sends it now if EveryScreen has
     // acknowledged the last frame; otherwise it waits in the back buffer,
     // where the next picture overwrites it, and the display sends whatever
     // is newest when the acknowledgement arrives.

@@ -24,8 +24,8 @@
 #include <utility>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "moonlight/audio.h"
 #include "moonlight/frames.h"
 #include "moonlight/identity.h"
@@ -40,13 +40,13 @@ namespace moonlight {
 namespace {
 
 using namespace std::chrono_literals;
-using casement::json;
-using casement::State;
+using everyscreen::json;
+using everyscreen::State;
 
 /// The user disconnected: the worker unwinds without reporting anything.
 struct Stopped {};
 
-constexpr auto disconnect_budget = 1800ms;  // Casement ends the process after 2 s
+constexpr auto disconnect_budget = 1800ms;  // EveryScreen ends the process after 2 s
 constexpr auto quit_timeout = 1200ms;
 
 std::string ports_hint(unsigned flags) {
@@ -97,9 +97,9 @@ class MoonlightSession;
 /// carry no context.
 MoonlightSession* active = nullptr;
 
-class MoonlightSession final : public casement::Session {
+class MoonlightSession final : public everyscreen::Session {
 public:
-    MoonlightSession(casement::Host& host, Options options) : host_(host), options_(std::move(options)) {
+    MoonlightSession(everyscreen::Host& host, Options options) : host_(host), options_(std::move(options)) {
         active = this;
         worker_ = std::thread([this] { run(); });
     }
@@ -115,16 +115,16 @@ public:
         } else {
             // Still busy in the library after the disconnect budget: leave
             // the rest to process exit.
-            casement::log::warn("the connection didn't close in time; exiting");
+            everyscreen::log::warn("the connection didn't close in time; exiting");
             ExitProcess(0);
         }
     }
 
     void input(const json& msg) override {
-        std::string type = casement::get_string(msg, "type");
+        std::string type = everyscreen::get_string(msg, "type");
         if (type == "mute") {
-            bool muted = casement::get_bool(msg, "muted");
-            casement::log::info("sound {}", muted ? "muted" : "on");
+            bool muted = everyscreen::get_bool(msg, "muted");
+            everyscreen::log::info("sound {}", muted ? "muted" : "on");
             audio_.set_muted(muted);
             return;
         }
@@ -132,16 +132,16 @@ public:
         if (!streaming_) return;
         std::lock_guard g(input_lock_);
         if (type == "key") {
-            auto scancode = static_cast<std::uint32_t>(casement::get_int(msg, "scancode"));
-            if (auto e = keyboard_.key(scancode, casement::get_bool(msg, "down")))
+            auto scancode = static_cast<std::uint32_t>(everyscreen::get_int(msg, "scancode"));
+            if (auto e = keyboard_.key(scancode, everyscreen::get_bool(msg, "down")))
                 LiSendKeyboardEvent2(e->key_code, e->action, e->modifiers, e->flags);
             else
-                casement::log::trace("key {:#x} not sent", scancode);
+                everyscreen::log::trace("key {:#x} not sent", scancode);
         } else if (type == "pointer") {
-            pointer(static_cast<int>(casement::get_int(msg, "x")), static_cast<int>(casement::get_int(msg, "y")),
-                    static_cast<int>(casement::get_int(msg, "buttons")));
+            pointer(static_cast<int>(everyscreen::get_int(msg, "x")), static_cast<int>(everyscreen::get_int(msg, "y")),
+                    static_cast<int>(everyscreen::get_int(msg, "buttons")));
         } else if (type == "wheel") {
-            auto delta = casement::get_int(msg, "delta");
+            auto delta = everyscreen::get_int(msg, "delta");
             while (delta != 0) {
                 auto step = std::clamp<std::int64_t>(delta, -127, 127);
                 LiSendScrollEvent(static_cast<signed char>(step));
@@ -161,12 +161,12 @@ public:
         cancel_.cancel();
         std::unique_lock g(lock_);
         if (!cv_.wait_for(g, disconnect_budget, [&] { return done_; }))
-            casement::log::warn("closing the connection is taking long");
+            everyscreen::log::warn("closing the connection is taking long");
     }
 
     // moonlight-common-c callbacks.
     static int dr_setup(int format, int width, int height, int fps, void*, int) {
-        casement::log::info("video: {} {}x{} at {} fps", format & VIDEO_FORMAT_MASK_H265 ? "HEVC" : "H.264", width,
+        everyscreen::log::info("video: {} {}x{} at {} fps", format & VIDEO_FORMAT_MASK_H265 ? "HEVC" : "H.264", width,
                             height, fps);
         return active->video_->setup(format, width, height) ? 0 : -1;
     }
@@ -177,21 +177,21 @@ public:
     }
     static void ar_cleanup() { active->audio_.cleanup(); }
     static void ar_play(char* data, int length) { active->audio_.play(data, length); }
-    static void cl_stage_starting(int stage) { casement::log::debug("{}", LiGetStageName(stage)); }
+    static void cl_stage_starting(int stage) { everyscreen::log::debug("{}", LiGetStageName(stage)); }
     static void cl_stage_complete(int stage) {
         // Pictures can show before the connection counts as started; input
         // works from here on.
         if (stage == STAGE_INPUT_STREAM_START) active->streaming_ = true;
     }
     static void cl_stage_failed(int stage, int error) {
-        casement::log::warn("{} failed: {}", LiGetStageName(stage), error);
+        everyscreen::log::warn("{} failed: {}", LiGetStageName(stage), error);
         active->failed_stage_ = stage;
         active->failed_error_ = error;
     }
     static void cl_started() { active->started(); }
     static void cl_terminated(int error) { active->terminated(error); }
     static void cl_status(int status) {
-        casement::log::info("connection quality: {}", status == CONN_STATUS_POOR ? "poor" : "okay");
+        everyscreen::log::info("connection quality: {}", status == CONN_STATUS_POOR ? "poor" : "okay");
     }
     static void cl_log(const char* format, ...) {
         char buf[1024];
@@ -201,7 +201,7 @@ public:
         va_end(args);
         std::string_view line(buf);
         while (!line.empty() && (line.back() == '\n' || line.back() == '\r')) line.remove_suffix(1);
-        if (!line.empty()) casement::log::info("moonlight: {}", line);
+        if (!line.empty()) everyscreen::log::info("moonlight: {}", line);
     }
 
 private:
@@ -248,7 +248,7 @@ private:
         try {
             stream();
         } catch (const Stopped&) {
-            casement::log::info("disconnected");
+            everyscreen::log::info("disconnected");
         } catch (const std::exception& e) {
             if (!stopping()) host_.finish(State::failed, e.what());
         }
@@ -288,7 +288,7 @@ private:
             failed(std::format("{} doesn't answer like a GameStream host: {}", host, e.what()));
         }
         nv.set_nvidia_software(info.nvidia_software());
-        casement::log::info("{} is “{}”, version {}, codecs {:#x}", host, info.hostname, info.appversion,
+        everyscreen::log::info("{} is “{}”, version {}, codecs {:#x}", host, info.hostname, info.appversion,
                             info.codec_support);
 
         bool paired = false;
@@ -302,7 +302,7 @@ private:
                     // A host refusing our certificate may close before its
                     // answer is read; ask once more before giving up.
                     if (e.kind() != http::Error::Kind::io && e.kind() != http::Error::Kind::protocol) throw;
-                    casement::log::info("HTTPS serverinfo: {}; trying again", e.what());
+                    everyscreen::log::info("HTTPS serverinfo: {}; trying again", e.what());
                     secure = nv.serverinfo_https();
                 }
                 if (secure.paired) {
@@ -311,11 +311,11 @@ private:
                 }
             } catch (const HostError& e) {
                 if (e.code() != 401) failed(std::format("{} refused the connection: {}", host, e.what()));
-                casement::log::info("{} no longer knows this client; pairing again", host);
+                everyscreen::log::info("{} no longer knows this client; pairing again", host);
             } catch (const http::Error& e) {
                 check_stop(e);
                 if (e.kind() != http::Error::Kind::certificate) failed(e.what());
-                casement::log::warn("{}'s certificate changed since pairing; pairing again", host);
+                everyscreen::log::warn("{}'s certificate changed since pairing; pairing again", host);
             } catch (const ReplyError& e) {
                 failed(std::format("{}: {}", host, e.what()));
             }
@@ -350,7 +350,7 @@ private:
         if (options_.window_size) {
             Size screen = primary_screen_size();
             size = window_default_size(screen.width, screen.height);
-            casement::log::info("res=window: {}x{} (protocol v1 doesn't tell the view's size)", size.width,
+            everyscreen::log::info("res=window: {}x{} (protocol v1 doesn't tell the view's size)", size.width,
                                 size.height);
         }
         STREAM_CONFIGURATION config;
@@ -380,8 +380,8 @@ private:
         }
         bool resume = info.current_game == app->id;
         if (paired_now)
-            show(Screen{L"Paired with " + casement::widen(host), L"",
-                        (resume ? L"Resuming “" : L"Starting “") + casement::widen(app_) + L"”…", L""});
+            show(Screen{L"Paired with " + everyscreen::widen(host), L"",
+                        (resume ? L"Resuming “" : L"Starting “") + everyscreen::widen(app_) + L"”…", L""});
 
         LaunchParams launch;
         launch.app_id = app->id;
@@ -393,7 +393,7 @@ private:
         launch.surround_audio_info = SURROUNDAUDIOINFO_FROM_AUDIO_CONFIGURATION(config.audioConfiguration);
         launch.nvidia_software = info.nvidia_software();
         launch.extra = LiGetLaunchUrlQueryParameters();
-        casement::log::info("{} “{}” on {} at {}x{}, {} fps, {} kbit/s", resume ? "resuming" : "starting", app_, host,
+        everyscreen::log::info("{} “{}” on {} at {}x{}, {} fps, {} kbit/s", resume ? "resuming" : "starting", app_, host,
                             config.width, config.height, config.fps, config.bitrate);
         std::string session_url;
         try {
@@ -466,7 +466,7 @@ private:
             failed(std::format("The stream from {} couldn't start (error {}).", host, err));
         }
 
-        // Streaming until Casement disconnects or the stream ends.
+        // Streaming until EveryScreen disconnects or the stream ends.
         std::unique_lock g(lock_);
         cv_.wait(g, [&] { return stopping_ || terminated_; });
         bool stop = stopping_;
@@ -476,7 +476,7 @@ private:
         release_input();
         streaming_ = false;
         LiStopConnection();
-        casement::log::info("{} frames decoded ({})", video_->frames(), video_->hardware() ? "hardware" : "software");
+        everyscreen::log::info("{} frames decoded ({})", video_->frames(), video_->hardware() ? "hardware" : "software");
         if (stop) {
             if (options_.quit) quit(nv);
             throw Stopped{};
@@ -489,9 +489,9 @@ private:
     void pair(NvHttp& nv, const Identity& identity, const ServerInfo& info, HostStore& hosts) {
         const std::string& host = options_.host;
         std::string pin = random_pin();
-        casement::log::info("pairing with {}: the PIN is in the tab", host);
+        everyscreen::log::info("pairing with {}: the PIN is in the tab", host);
         // The PIN is on screen anyway; tests read it from here.
-        casement::log::debug("pairing PIN {}", pin);
+        everyscreen::log::debug("pairing PIN {}", pin);
         show(pin_screen(pin, host));
 
         PairClient client{identity.certificate_pem(), identity.certificate(), identity.key()};
@@ -520,10 +520,10 @@ private:
                       std::format("{}:{}", options_.url_host(), options_.http_port));
         } catch (const std::exception& e) {
             // Streaming works now; the next connection will ask for a PIN.
-            casement::log::error("can't save the pairing: {}", e.what());
+            everyscreen::log::error("can't save the pairing: {}", e.what());
         }
         nv.set_server_certificate(r.certificate_pem);
-        casement::log::info("paired with {}", host);
+        everyscreen::log::info("paired with {}", host);
     }
 
     /// Ends the app on the host (the `quit` option). The disconnect has
@@ -532,31 +532,31 @@ private:
         http::Canceller own;
         try {
             nv.cancel_app(quit_timeout, &own);
-            casement::log::info("quit “{}” on {}", app_, options_.host);
+            everyscreen::log::info("quit “{}” on {}", app_, options_.host);
         } catch (const http::Error& e) {
             // Sunshine answers once its stream sessions have ended, which
-            // can take longer than Casement waits; it quits the app anyway.
+            // can take longer than EveryScreen waits; it quits the app anyway.
             if (e.kind() == http::Error::Kind::timeout)
-                casement::log::info("asked {} to quit “{}”; no answer yet", options_.host, app_);
+                everyscreen::log::info("asked {} to quit “{}”; no answer yet", options_.host, app_);
             else
-                casement::log::warn("can't quit “{}” on {}: {}", app_, options_.host, e.what());
+                everyscreen::log::warn("can't quit “{}” on {}: {}", app_, options_.host, e.what());
         } catch (const std::exception& e) {
-            casement::log::warn("can't quit “{}” on {}: {}", app_, options_.host, e.what());
+            everyscreen::log::warn("can't quit “{}” on {}: {}", app_, options_.host, e.what());
         }
     }
 
     void started() {
-        host_.send(casement::state_message(State::connected));
+        host_.send(everyscreen::state_message(State::connected));
         // Sunshine draws the pointer into the picture; an invisible local
         // pointer avoids showing two.
         static constexpr std::array<std::uint8_t, 4> transparent{0, 0, 0, 0};
-        host_.send(casement::cursor_message(1, 1, 0, 0, transparent));
+        host_.send(everyscreen::cursor_message(1, 1, 0, 0, transparent));
         streaming_ = true;
-        casement::log::info("streaming “{}” from {}", app_, options_.host);
+        everyscreen::log::info("streaming “{}” from {}", app_, options_.host);
     }
 
     void terminated(int error) {
-        casement::log::info("the stream ended: {}", error);
+        everyscreen::log::info("the stream ended: {}", error);
         {
             std::lock_guard g(lock_);
             terminated_ = true;
@@ -603,7 +603,7 @@ private:
         if (any) std::this_thread::sleep_for(30ms);
     }
 
-    casement::Host& host_;
+    everyscreen::Host& host_;
     Options options_;
     DisplaySink sink_{host_};
     std::thread worker_;
@@ -632,7 +632,7 @@ private:
 
 }  // namespace
 
-std::unique_ptr<casement::Session> start_session(casement::Host& host, const Options& options) {
+std::unique_ptr<everyscreen::Session> start_session(everyscreen::Host& host, const Options& options) {
     return std::make_unique<MoonlightSession>(host, options);
 }
 
